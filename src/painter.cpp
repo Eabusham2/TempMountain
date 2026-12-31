@@ -54,7 +54,8 @@ struct Painter::Fonts {
           value(family(true), 19 * s, FontStyleRegular, UnitPixel),
           heading(family(true), 18 * s, FontStyleRegular, UnitPixel) {}
     static const FontFamily* family(bool strong) {
-        static const FontFamily semibold(L"Segoe UI Semibold"), regular(L"Segoe UI");
+        // Never deleted: that would happen after GDI+ has shut down, and crash.
+        static const FontFamily &semibold = *new FontFamily(L"Segoe UI Semibold"), &regular = *new FontFamily(L"Segoe UI");
         const FontFamily& f = strong ? semibold : regular;
         return f.IsAvailable() ? &f : FontFamily::GenericSansSerif();
     }

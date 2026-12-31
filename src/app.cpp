@@ -124,7 +124,10 @@ public:
     GraphConfig config;
 
     explicit GraphWindow(GraphConfig g) : config(std::move(g)) {}
-    ~GraphWindow() { dropBuffer(); }
+    ~GraphWindow() {
+        if (IsWindow(hwnd)) SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);  // no more messages to this object
+        dropBuffer();
+    }
 
     bool create(const GraphWindow* beside) {
         const HINSTANCE inst = GetModuleHandleW(nullptr);
