@@ -1,0 +1,82 @@
+name: Build
+
+# Builds and tests every push. To publish a release: set the version in
+# CMakeLists.txt, add docs/releases/v<version>.md with the notes, push to main.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $v = [regex]::Match((Get-Content CMakeLists.txt -Raw), 'MTN_VERSION "([0-9.]+)"').Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+          $publish = (Test-Path "docs/releases/v$v.md") -and $env:GITHUB_REF -eq 'refs/heads/main'
+          "publish=$($publish.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        run: |
+          cmake -S . -B build -A x64
+          cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Run the app
+        shell: pwsh
+        run: ./tools/smoke-test.ps1 -Exe build/Release/TempMountain.exe -Out dist/pictures
+
+      - name: Collect files
+        shell: pwsh
+        run: |
+          Copy-Item build/Release/TempMountain.exe, THIRD-PARTY.txt dist
+          $hash = (Get-FileHash dist/TempMountain.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  TempMountain.exe" | Set-Content dist/SHA256SUMS.txt
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TempMountain
+          path: dist
+
+  release:
+    needs: windows
+    if: needs.windows.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.windows.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: TempMountain
+          path: dist
+      - name: Publish, unless this version is already out
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG is already published"
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "TempMountain ${TAG#v}" \
+              --notes-file "docs/releases/$TAG.md" \
+              dist/TempMountain.exe dist/SHA256SUMS.txt dist/THIRD-PARTY.txt
+          fi

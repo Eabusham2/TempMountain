@@ -1,0 +1,92 @@
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+1 RT_MANIFEST "app.manifest"
+IDI_APP ICON "app.ico"
+IDR_PAWNIO_INTEL RCDATA "../third_party/pawnio/IntelMSR.bin"
+IDR_PAWNIO_AMD   RCDATA "../third_party/pawnio/AMDFamily17.bin"
+
+IDR_ACCEL ACCELERATORS
+BEGIN
+    VK_SPACE,     IDM_PAUSE,      VIRTKEY
+    "R",          IDM_RESET,      VIRTKEY, CONTROL
+    "Z",          IDM_UNDO_RESET, VIRTKEY, CONTROL
+    "C",          IDM_COPY,       VIRTKEY, CONTROL
+    "S",          IDM_SAVE_IMAGE, VIRTKEY, CONTROL
+    "E",          IDM_EXPORT,     VIRTKEY, CONTROL
+    "T",          IDM_TOPMOST,    VIRTKEY, CONTROL
+    "N",          IDM_NEW,        VIRTKEY, CONTROL
+    "W",          IDM_CLOSE,      VIRTKEY, CONTROL
+    "Q",          IDM_EXIT,       VIRTKEY, CONTROL
+    VK_F2,        IDM_SETTINGS,   VIRTKEY
+END
+
+IDD_SETTINGS DIALOGEX 0, 0, 400, 276
+STYLE DS_SETFONT | DS_FIXEDSYS | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Graph settings"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT           "&Sensor", IDC_STATIC, 8, 8, 60, 9
+    EDITTEXT        IDC_SEARCH, 8, 19, 186, 13, ES_AUTOHSCROLL
+    CONTROL         "", IDC_TREE, WC_TREEVIEW, TVS_HASBUTTONS | TVS_SHOWSELALWAYS | TVS_FULLROWSELECT | WS_BORDER | WS_TABSTOP | WS_VSCROLL, 8, 36, 186, 184
+    LTEXT           "Fans, voltages and more: open HWiNFO with Shared Memory Support on, then open this window again.", IDC_SENSOR_NOTE, 8, 225, 186, 26
+
+    LTEXT           "&Name", IDC_STATIC, 208, 10, 50, 9
+    EDITTEXT        IDC_TITLE, 262, 8, 130, 13, ES_AUTOHSCROLL
+    LTEXT           "&Colour", IDC_STATIC, 208, 28, 50, 9
+    COMBOBOX        IDC_COLOR, 262, 26, 130, 160, CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_HASSTRINGS | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&Detail", IDC_STATIC, 208, 46, 50, 9
+    COMBOBOX        IDC_DETAIL, 262, 44, 130, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&Line", IDC_STATIC, 208, 64, 50, 9
+    COMBOBOX        IDC_LINE, 262, 62, 130, 80, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT           "&Height", IDC_STATIC, 208, 82, 50, 9
+    COMBOBOX        IDC_HEIGHT, 262, 80, 130, 80, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT           "S&peed", IDC_STATIC, 208, 100, 50, 9
+    COMBOBOX        IDC_SPEED, 262, 98, 130, 100, CBS_DROPDOWNLIST | WS_TABSTOP
+
+    AUTOCHECKBOX    "&Fit the bottom axis to the readings", IDC_FIT, 208, 120, 184, 11, WS_TABSTOP
+    LTEXT           "F&rom", IDC_FROM_LABEL, 220, 137, 22, 9
+    EDITTEXT        IDC_FROM, 262, 135, 45, 13, ES_AUTOHSCROLL
+    LTEXT           "t&o", IDC_TO_LABEL, 320, 137, 16, 9
+    EDITTEXT        IDC_TO, 347, 135, 45, 13, ES_AUTOHSCROLL
+    AUTOCHECKBOX    "&Keep this graph's data after closing", IDC_KEEP, 208, 156, 184, 11, WS_TABSTOP
+    AUTOCHECKBOX    "&Always on top", IDC_TOPMOST, 208, 171, 184, 11, WS_TABSTOP
+
+    LTEXT           "For all graphs", IDC_STATIC, 208, 194, 100, 9
+    LTEXT           "Temperat&ures", IDC_STATIC, 208, 210, 50, 9
+    COMBOBOX        IDC_UNIT, 262, 208, 130, 60, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT           "Th&eme", IDC_STATIC, 208, 228, 50, 9
+    COMBOBOX        IDC_THEME, 262, 226, 130, 60, CBS_DROPDOWNLIST | WS_TABSTOP
+
+    DEFPUSHBUTTON   "OK", IDOK, 286, 254, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 342, 254, 50, 14
+END
+
+1 VERSIONINFO
+FILEVERSION @MTN_VERSION_COMMA@,0
+PRODUCTVERSION @MTN_VERSION_COMMA@,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Eabusham2"
+            VALUE "FileDescription", "TempMountain"
+            VALUE "FileVersion", "@MTN_VERSION@"
+            VALUE "InternalName", "TempMountain"
+            VALUE "LegalCopyright", "MIT License"
+            VALUE "OriginalFilename", "TempMountain.exe"
+            VALUE "ProductName", "TempMountain"
+            VALUE "ProductVersion", "@MTN_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

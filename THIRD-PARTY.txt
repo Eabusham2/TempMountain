@@ -1,0 +1,12 @@
+TempMountain contains two modules from the PawnIO.Modules project, unmodified:
+
+  IntelMSR.bin and AMDFamily17.bin, release 0.2.11
+  Source:  https://github.com/namazso/PawnIO.Modules
+  Licence: GNU Lesser General Public License, version 2.1
+           https://github.com/namazso/PawnIO.Modules/blob/main/COPYING
+
+They run inside the PawnIO driver (https://pawnio.eu), which is a separate
+program that you install yourself.
+
+TempMountain itself is under the MIT License:
+https://github.com/Eabusham2/TempMountain/blob/main/LICENSE

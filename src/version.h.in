@@ -1,0 +1,2 @@
+#pragma once
+#define MTN_VERSION L"@MTN_VERSION@"
