@@ -45,11 +45,11 @@ COLORREF resolveColor(const std::string& setting, Kind kind, bool dark) {
 }
 
 struct Painter::Fonts {
-    Font title, body, small, hero, value, heading;
+    Font title, body, note, hero, value, heading;
     explicit Fonts(float s)
         : title(family(true), 15 * s, FontStyleRegular, UnitPixel),
           body(family(false), 13 * s, FontStyleRegular, UnitPixel),
-          small(family(false), 12 * s, FontStyleRegular, UnitPixel),
+          note(family(false), 12 * s, FontStyleRegular, UnitPixel),
           hero(family(true), 40 * s, FontStyleRegular, UnitPixel),
           value(family(true), 19 * s, FontStyleRegular, UnitPixel),
           heading(family(true), 18 * s, FontStyleRegular, UnitPixel) {}
@@ -213,7 +213,7 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
         if (!now.empty()) text.draw(now, f.value, t.ink, headerRight, 12 * k, Right);
     } else {
         text.clipped(s.title, f.title, t.ink, RectF(pad, 13 * k, std::max(1.0f, headerRight - pad), 22 * k));
-        text.clipped(s.subtitle, f.small, t.ink2, RectF(pad, 34 * k, std::max(1.0f, headerRight - pad), 18 * k));
+        text.clipped(s.subtitle, f.note, t.ink2, RectF(pad, 34 * k, std::max(1.0f, headerRight - pad), 18 * k));
         float x = pad;
         x += text.draw(s.hasNow ? value(s.now) : L"\u2013", f.hero, t.ink, pad - 2 * k, 56 * k);
         // Reserve room for the widest reading so the row does not wobble.
@@ -225,14 +225,14 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
                 {L"Most time at", step(s.shape.center(peak))},
             };
             for (const Tile& tile : tiles) {
-                const float tw = std::max({text.width(tile.label, f.small), text.width(tile.v, f.value), 62 * k});
+                const float tw = std::max({text.width(tile.label, f.note), text.width(tile.v, f.value), 62 * k});
                 if (x + tw > w - pad) break;
-                text.draw(tile.label, f.small, t.ink2, x, 64 * k);
+                text.draw(tile.label, f.note, t.ink2, x, 64 * k);
                 text.draw(tile.v, f.value, t.ink, x, 80 * k);
                 x += tw + 26 * k;
             }
         }
-        text.draw(std::wstring(L"Time spent at each ") + kindInfo(s.kind).phrase, f.small, t.ink2, pad, 124 * k);
+        text.draw(std::wstring(L"Time spent at each ") + kindInfo(s.kind).phrase, f.note, t.ink2, pad, 124 * k);
     }
     if (s.showButtons)
         for (int i = 0; i < kButtonCount; ++i) {
@@ -257,7 +257,7 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
         for (const TimeTick& tick : timeTicks(s.top, std::max(1, int(p.Height / (44 * k))), s.logHeight)) {
             const float y = py(tick.seconds);
             hline(grid, p.X, p.GetRight(), y);
-            text.draw(tick.label, f.small, t.ink2, p.X - 8 * k, y - 8 * k, Right);
+            text.draw(tick.label, f.note, t.ink2, p.X - 8 * k, y - 8 * k, Right);
         }
     const std::vector<double> ticks = valueTicks(s.range, std::max(2, int(p.Width / (64 * k))), s.kind, s.fahrenheit);
     const double tickStep = ticks.size() > 1 ? toDisplay(ticks[1], s.kind, s.fahrenheit) - toDisplay(ticks[0], s.kind, s.fahrenheit) : 1;
@@ -268,8 +268,8 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
         g.DrawLine(&axis, x, base + 2 * k, x, base + 6 * k);
         g.SetSmoothingMode(SmoothingModeAntiAlias);
         const std::wstring label = formatTick(v, s.kind, tickStep, s.fahrenheit, s.unit);
-        const float half = text.width(label, f.small) / 2;
-        text.draw(label, f.small, t.ink2, std::min(std::max(x, half + 2 * k), w - half - 2 * k), base + 8 * k, Center);
+        const float half = text.width(label, f.note) / 2;
+        text.draw(label, f.note, t.ink2, std::min(std::max(x, half + 2 * k), w - half - 2 * k), base + 8 * k, Center);
     }
 
     // ---- The mountain: flat along the bottom, rising wherever time was spent
@@ -335,7 +335,7 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
 
         const float y = l.rangeY + 9 * k;
         const std::wstring lo = L"Min " + value(s.min), hi = L"Max " + value(s.max);
-        const float wl = text.width(lo, f.small), wh = text.width(hi, f.small), gap = 14 * k;
+        const float wl = text.width(lo, f.note), wh = text.width(hi, f.note), gap = 14 * k;
         float cl = std::max(x0, p.X - 40 * k + wl / 2), ch = std::min(x1, w - 6 * k - wh / 2);
         const float overlap = cl + wl / 2 + gap - (ch - wh / 2);
         if (overlap > 0) {  // close together: push the labels apart evenly
@@ -345,8 +345,8 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
             cl += leftOver - right;
             ch += leftOver - right;
         }
-        text.draw(lo, f.small, t.ink, cl, y, Center);
-        text.draw(hi, f.small, t.ink, ch, y, Center);
+        text.draw(lo, f.note, t.ink, cl, y, Center);
+        text.draw(hi, f.note, t.ink, ch, y, Center);
     }
 
     // ---- Where it is right now, and where it was most
@@ -359,13 +359,13 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
         const double v = s.shape.center(peak);
         if (v > s.range.lo && v < s.range.hi) {
             const std::wstring a = step(v), b = L"  " + formatDuration(s.shape.seconds[peak]);
-            const float wa = text.width(a, f.title), wb = text.width(b, f.small);
+            const float wa = text.width(a, f.title), wb = text.width(b, f.note);
             const float left = std::min(std::max(px(v) - (wa + wb) / 2, p.X + 4 * k), p.GetRight() - wa - wb);
             const float y = std::max(p.Y - 6 * k, py(s.shape.seconds[peak]) - 30 * k);
             const SolidBrush plate(argb(t.surface));  // keeps grid lines out of the text
             g.FillRectangle(&plate, left - 3 * k, y + 2 * k, wa + wb + 6 * k, 18 * k);
             text.draw(a, f.title, t.ink, left, y);
-            text.draw(b, f.small, t.ink2, left + wa, y + 3 * k);
+            text.draw(b, f.note, t.ink2, left + wa, y + 3 * k);
         }
     }
 
@@ -374,7 +374,7 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
         std::wstring foot = formatNumber(double(s.samples), 0) + L" readings in " + formatDuration(s.total);
         if (s.paused) foot += L"  \u00B7  paused";
         else if (s.rate > 0) foot += L"  \u00B7  " + formatNumber(s.rate, s.rate < 9.95 ? 1 : 0) + L" per second";
-        text.draw(foot, f.small, t.ink2, pad, h - 27 * k);
+        text.draw(foot, f.note, t.ink2, pad, h - 27 * k);
     }
 
     // ---- Pointer readout
@@ -398,7 +398,7 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
             const double pct = 100 * sec / s.total;
             sub += L", " + (pct < 0.1 ? std::wstring(L"under 0.1") : formatNumber(pct, 1)) + L"% of the time";
         }
-        const float tw = std::max(text.width(head, f.title), text.width(sub, f.small)) + 24 * k, th = 50 * k;
+        const float tw = std::max(text.width(head, f.title), text.width(sub, f.note)) + 24 * k, th = 50 * k;
         float tx = x + 12 * k;
         if (tx + tw > w - 8 * k) tx = x - 12 * k - tw;
         tx = std::max(tx, 4 * k);
@@ -410,7 +410,7 @@ void Painter::paint(Graphics& g, Layout& l, const Scene& s, float w, float h, fl
         g.FillPath(&fill, &path);
         g.DrawPath(&border, &path);
         text.draw(head, f.title, t.ink, box.X + 12 * k, box.Y + 6 * k);
-        text.draw(sub, f.small, t.ink2, box.X + 12 * k, box.Y + 27 * k);
+        text.draw(sub, f.note, t.ink2, box.X + 12 * k, box.Y + 27 * k);
     }
 
     // ---- Message card
