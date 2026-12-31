@@ -166,7 +166,7 @@ struct Dialog {
     }
     void enableRange() {
         const BOOL on = !IsDlgButtonChecked(hwnd, IDC_FIT);
-        for (int id : {IDC_FROM, IDC_TO, IDC_FROM_LABEL, IDC_TO_LABEL}) EnableWindow(item(id), on);
+        for (int id : {IDC_FROM, IDC_TO}) EnableWindow(item(id), on);  // Windows smears disabled labels in dark dialogs
     }
     bool number(int id, double& out) {
         wchar_t buf[64], *end;
