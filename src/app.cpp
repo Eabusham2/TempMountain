@@ -772,6 +772,7 @@ private:
                 return 0;
             case WM_ENDSESSION:
                 if (wp) g_app.save();
+                if (wp && lp & ENDSESSION_CLOSEAPP) g_app.exitAll();  // an installer is about to replace the app
                 return 0;
             case WM_CLOSE:
                 rememberPlace();

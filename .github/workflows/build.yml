@@ -41,13 +41,31 @@ jobs:
         shell: pwsh
         run: ./tools/smoke-test.ps1 -Exe build/Release/TempMountain.exe -Out dist/pictures
 
-      - name: Collect files
+      - name: Package
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $exe = (Resolve-Path build/Release/TempMountain.exe).Path
+          Copy-Item $exe "dist/TempMountain-$env:VERSION-windows-x64-portable.exe"
+          Copy-Item THIRD-PARTY.txt dist
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
+          & $iscc /Qp "/DAppVersion=$env:VERSION" "/DExe=$exe" "/DOut=$PWD\dist" installer/TempMountain.iss
+          if ($LASTEXITCODE) { throw "Inno Setup failed: $LASTEXITCODE" }
+
+      - name: Install, upgrade and uninstall
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./tools/installer-test.ps1 -Setup "dist/TempMountain-$env:VERSION-windows-x64-setup.exe"
+
+      - name: Checksums
         shell: pwsh
         run: |
-          Copy-Item build/Release/TempMountain.exe, THIRD-PARTY.txt dist
-          $hash = (Get-FileHash dist/TempMountain.exe -Algorithm SHA256).Hash.ToLower()
-          "$hash  TempMountain.exe" | Set-Content dist/SHA256SUMS.txt
-          Get-ChildItem dist | Format-Table Name, Length
+          $sums = Get-ChildItem dist -File | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)`n" }
+          Set-Content dist/SHA256SUMS.txt (-join $sums) -NoNewline
+          Get-ChildItem dist -File | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -73,10 +91,11 @@ jobs:
           path: dist
       - name: Publish, unless this version is already out
         run: |
+          (cd dist && sha256sum --check SHA256SUMS.txt)
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "$TAG is already published"
           else
             gh release create "$TAG" --target "$GITHUB_SHA" --title "TempMountain ${TAG#v}" \
               --notes-file "docs/releases/$TAG.md" \
-              dist/TempMountain.exe dist/SHA256SUMS.txt dist/THIRD-PARTY.txt
+              dist/*.exe dist/SHA256SUMS.txt dist/THIRD-PARTY.txt
           fi

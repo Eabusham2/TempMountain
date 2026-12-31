@@ -14,12 +14,22 @@ flat where it never goes. Not just temperature, either: watts, usage, clock spee
 
 ## Get it
 
-1. Download `TempMountain.exe` from the [latest release](https://github.com/Eabusham2/TempMountain/releases/latest).
-   It's one small file with nothing to unpack. Windows 10 or 11, 64-bit.
+1. From the [latest release](https://github.com/Eabusham2/TempMountain/releases/latest), download either:
+   - **setup.exe** to install it, with a Start menu shortcut, or
+   - **portable.exe**, a single small file that runs from anywhere.
+
+   Both need Windows 10 (1809 or later) or 11, 64-bit.
 2. Open it. Windows may say it doesn't know the publisher, because the app isn't signed. Choose
    **More info**, then **Run anyway**.
 3. The first time, press **Install PawnIO** in the window. This is the free, signed driver that
    lets programs read the CPU's own sensors. The graph starts by itself once it's installed.
+
+With [Scoop](https://scoop.sh):
+
+```
+scoop bucket add eabusham2 https://github.com/Eabusham2/scoop-bucket
+scoop install eabusham2/tempmountain
+```
 
 ## Use it
 
@@ -50,8 +60,8 @@ The list only shows what your PC has.
   measure deep idle, choose a lower **Speed** in the settings.
 - It needs administrator rights because the CPU sensors do. It only reads; it never changes
   anything on your hardware, and it doesn't go online.
-- Settings are in `%APPDATA%\TempMountain`. To remove the app, delete that folder and the exe.
-  PawnIO is listed in Windows' installed apps.
+- Settings are in `%APPDATA%\TempMountain` and stay when you uninstall. Delete that folder to remove
+  them too. PawnIO has its own entry in Windows' installed apps.
 - **Not yet confirmed on real hardware:** the Intel, AMD, NVIDIA and AMD graphics readings were
   written from documentation and tested with calculated values. If a number doesn't match another
   monitoring tool, please [open an issue](https://github.com/Eabusham2/TempMountain/issues).
